@@ -1,0 +1,26 @@
+{
+    "ffmpeg_path": "",
+    "presets": {
+        "test_480x640": {
+            "resize": {
+                "enabled": true,
+                "mode": 2,
+                "width": 480,
+                "height": 640
+            },
+            "fps": {
+                "enabled": true,
+                "value": 24.0
+            },
+            "trim": {
+                "enabled": false,
+                "start": 1.0,
+                "end": 3.0
+            },
+            "quality": {
+                "enabled": true,
+                "crf": 10
+            }
+        }
+    }
+}
