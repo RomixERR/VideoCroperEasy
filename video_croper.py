@@ -317,6 +317,23 @@ def trim_files(files, cfg, ffmpeg, start, end):
     print("\nУспешно: %d из %d" % (ok, len(files)))
 
 
+def extract_mp3(files, ffmpeg, trim=None):
+    ok = 0
+    for f in files:
+        out = f.with_name(f.stem + "_audio.mp3")
+        args = [ffmpeg, "-hide_banner", "-stats", "-y", "-i", str(f)]
+        if trim is not None:
+            start, end = trim
+            args += ["-ss", g(start), "-t", g(end - start)]
+        args += ["-map", "0:a:0", "-vn", "-c:a", "libmp3lame", "-q:a", "2", str(out)]
+        if run_ffmpeg(args, "MP3 %s -> %s" % (f.name, out.name)):
+            ok += 1
+            print("Готово: %s" % out)
+        else:
+            print("ОШИБКА при извлечении звука из %s (проверьте наличие аудиодорожки)" % f.name)
+    print("\nУспешно: %d из %d" % (ok, len(files)))
+
+
 def manage_presets(cfg):
     while True:
         print("\n--- Пресеты: 1) новый  2) редактировать  3) удалить  0) назад ---")
@@ -410,6 +427,7 @@ def main():
         print(" 2. Пресеты (новый / редактировать / удалить)")
         print(" 3. Обрезать по времени")
         print(" 4. Обрезать по времени и конвертировать")
+        print(" 5. Извлечь звук в MP3")
         print(" 0. Выход")
         c = ask("Выбор: ")
         if c in ("0", ""):
@@ -433,6 +451,16 @@ def main():
             print("Параметры '%s': %s" % (n, describe(p)))
             ov = ask_trim_override(p)
             convert_files(files, cfg, ffmpeg, p, trim_override=ov)
+        elif c == "5":
+            trim = None
+            if ask_yes_no("Обрезать звук по времени?", False):
+                s = ask_time("Начало")
+                e = ask_time("Конец")
+                while e <= s:
+                    print("Конец должен быть больше начала.")
+                    e = ask_time("Конец")
+                trim = s, e
+            extract_mp3(files, ffmpeg, trim)
         else:
             print("Неизвестный пункт меню.")
 
